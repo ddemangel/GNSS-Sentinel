@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="250" viewBox="0 0 1040 250" role="img" aria-labelledby="name description">
+  <title id="name">Exercice de continuité horaire, tour 18</title>
+  <desc id="description">Le tri par heure affichée donne 52 places. En ne comptant que les réponses du tour demandé, le bilan est de 12 places.</desc>
+  <rect x="0" y="0" width="1040" height="250" rx="18" fill="#102842"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <g fill="#88e3ce" font-size="16" font-weight="bold" letter-spacing="2">
+      <text x="36" y="43">HÉBERGEMENT  /  TOUR 18</text>
+      <text x="1004" y="43" text-anchor="end">DONNÉES FICTIVES</text>
+    </g>
+    <g fill="#fff" font-size="23" font-weight="bold">
+      <text x="36" y="102">Heure affichée</text>
+      <text x="36" y="164">Tour demandé</text>
+    </g>
+    <g fill="#2a455e">
+      <rect x="273" y="79" width="557" height="28" rx="5"/>
+      <rect x="273" y="141" width="557" height="28" rx="5"/>
+    </g>
+    <rect x="273" y="79" width="557" height="28" rx="5" fill="#f49681"/>
+    <rect x="273" y="141" width="128.54" height="28" rx="5" fill="#68d5bc"/>
+    <g text-anchor="end" font-weight="bold" font-size="26">
+      <text x="1004" y="102" fill="#ffb5a4">52 places</text>
+      <text x="1004" y="164" fill="#87e0cb">12 places</text>
+    </g>
+    <text x="36" y="221" fill="#d4e5f4" font-size="20">Une correction d’horloge fait paraître le bulletin précédent plus récent.</text>
+  </g>
+</svg>

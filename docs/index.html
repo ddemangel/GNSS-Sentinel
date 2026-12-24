@@ -1,0 +1,1717 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; connect-src 'none'"
+    />
+    <title>GNSS Sentinel Lab · Continuité horaire</title>
+    <meta
+      name="description"
+      content="Explorez deux exercices de sécurité civile sur données fictives. Comparez les effets d’une correction d’horloge sur des bilans d’hébergement et des dossiers d’aide."
+    />
+    <meta name="referrer" content="no-referrer" />
+    <style>
+      :root {
+        --ink: #152b45;
+        --blue: #254aae;
+        --text: #455c71;
+        --line: #dbe3eb;
+        --red: #b63429;
+        --good: #087766;
+        --green: #108f79;
+        --sand: #f5e8ca;
+        --amber: #885416;
+        --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: #f4f6fa;
+        font:
+          14px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      .wrap {
+        width: min(1140px, 93%);
+        margin: auto;
+      }
+      header {
+        background: #102842;
+        color: white;
+      }
+      .nav,
+      .brand,
+      .head,
+      .titleline,
+      .labels,
+      .metrics,
+      .choices,
+      .scenario,
+      .key,
+      .tools,
+      footer,
+      .pill,
+      .cells {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .nav,
+      .head,
+      .titleline,
+      .labels,
+      footer {
+        justify-content: space-between;
+      }
+      .nav {
+        min-height: 70px;
+      }
+      .brand {
+        font-size: 19px;
+        font-weight: 680;
+        letter-spacing: -0.6px;
+      }
+      .brand span {
+        font-weight: 460;
+        color: #c5d5eb;
+        border-left: 1px solid #718197;
+        padding-left: 13px;
+        font-size: 16px;
+      }
+      .flag,
+      .tag,
+      .mini {
+        font: 650 11px/1.3 var(--mono);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+      .flag {
+        color: #92e0d1;
+      }
+      .head {
+        margin: 28px 0 20px;
+        align-items: end;
+      }
+      .tag {
+        color: var(--blue);
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(28px, 3.55vw, 39px);
+        line-height: 1.16;
+        letter-spacing: -1.55px;
+        margin: 6px 0 8px;
+      }
+      h2 {
+        font-size: 18px;
+        letter-spacing: -0.55px;
+      }
+      h3 {
+        font-size: 14px;
+      }
+      p {
+        color: var(--text);
+      }
+      button,
+      select {
+        cursor: pointer;
+        background: white;
+        padding: 10px 14px;
+        border: 1px solid #ced8e2;
+        border-radius: 8px;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 600;
+        font-size: 13px;
+      }
+      button:hover,
+      select:hover {
+        background: #f1f5fb;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #3764d5;
+        outline-offset: 3px;
+      }
+      #download {
+        background: var(--blue);
+        border: 1px solid var(--blue);
+        color: white;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      #download:hover {
+        background: #173985;
+      }
+      .card,
+      .control {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        min-width: 0;
+      }
+      .control {
+        padding: 18px 22px;
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 28px;
+      }
+      .control label,
+      .control .legend {
+        display: block;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      select {
+        max-width: 100%;
+        width: 100%;
+        text-overflow: ellipsis;
+      }
+      .choices {
+        gap: 4px;
+        padding: 3px;
+        background: #eef2f8;
+        border-radius: 9px;
+      }
+      .choices button {
+        flex: 1;
+        background: transparent;
+        border: 1px solid transparent;
+        color: #4a6179;
+        padding: 7px 8px;
+      }
+      .choices button[aria-pressed="true"] {
+        color: var(--blue);
+        border-color: #dbe3eb;
+        background: white;
+        box-shadow: 0 1px 3px #1c344b0e;
+      }
+      .scenario {
+        padding: 14px 2px 18px;
+        font-size: 13px;
+        gap: 10px;
+        color: var(--text);
+      }
+      .scenario > b {
+        color: var(--blue);
+        white-space: nowrap;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.42fr 1fr;
+        gap: 16px;
+      }
+      .comparison,
+      .decision {
+        padding: 22px 24px;
+      }
+      .key {
+        flex-wrap: wrap;
+        margin: 15px 0 21px;
+        gap: 17px;
+        font-size: 12px;
+        color: var(--text);
+      }
+      .key span:before {
+        display: inline-block;
+        content: "";
+        width: 9px;
+        height: 9px;
+        background: var(--green);
+        border-radius: 2px;
+        margin-right: 6px;
+      }
+      .key .bad:before {
+        background: #d95343;
+      }
+      .key .hold:before {
+        background: #edbb61;
+      }
+      .track {
+        display: flex;
+        height: 25px;
+        border-radius: 5px;
+        overflow: hidden;
+        background: #e8ecf1;
+        margin: 7px 0;
+      }
+      .track > span {
+        display: block;
+        height: 100%;
+      }
+      .ok {
+        background: var(--green);
+      }
+      .badBar {
+        background: #d95343;
+      }
+      .holdBar {
+        background: #edbb61;
+      }
+      .numbers {
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        color: var(--text);
+      }
+      .numBad {
+        color: var(--red);
+      }
+      .numHold {
+        color: var(--amber);
+      }
+      .numGood {
+        color: var(--good);
+      }
+      .row + .row {
+        margin-top: 22px;
+      }
+      .dataset {
+        border-top: 1px solid var(--line);
+        padding-top: 13px;
+        margin-top: 22px;
+        color: var(--text);
+        font-size: 12px;
+      }
+      .small {
+        color: var(--text);
+        font-size: 12px;
+      }
+      .decision {
+        background: #102842;
+        color: white;
+        display: flex;
+        flex-direction: column;
+      }
+      .decision .mini {
+        color: #95d9cd;
+      }
+      .decision .huge {
+        font-size: 52px;
+        font-weight: 670;
+        letter-spacing: -2px;
+        line-height: 1.15;
+        margin: 15px 0 1px;
+        font-variant-numeric: tabular-nums;
+      }
+      .decision h2 {
+        color: #f9fbff;
+        font-size: 19px;
+        line-height: 1.25;
+        margin-bottom: 13px;
+      }
+      .decision p {
+        color: #d7e3ef;
+        line-height: 1.55;
+      }
+      .decision .note {
+        border-top: 1px solid #36506b;
+        padding-top: 13px;
+        margin-top: auto;
+        font-size: 12.5px;
+        color: #a8c0da;
+      }
+      #explain {
+        margin-bottom: 20px;
+      }
+      .detail {
+        margin-top: 16px;
+      }
+      .titleline {
+        padding: 17px 22px 13px;
+        flex-wrap: wrap;
+      }
+      .filters {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+      }
+      .filters select {
+        width: auto;
+        padding: 7px 10px;
+      }
+      .table {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 20px;
+        border-top: 1px solid #e8edf2;
+      }
+      th {
+        font-size: 12px;
+        font-weight: 570;
+        background: #f8fafc;
+        color: var(--text);
+      }
+      td {
+        font-variant-numeric: tabular-nums;
+        font-size: 13px;
+      }
+      td:first-child {
+        font-family: var(--mono);
+      }
+      .res {
+        font-weight: 620;
+        font-size: 12px;
+        padding: 4px 8px;
+        border-radius: 5px;
+      }
+      .res.correct {
+        background: #e5f6ef;
+        color: #006756;
+      }
+      .res.wrong {
+        background: #fce8e2;
+        color: #ad3327;
+      }
+      .res.unknown {
+        background: #fff1d8;
+        color: #82500e;
+      }
+      .pager,
+      .end {
+        padding: 13px 20px;
+        border-top: 1px solid var(--line);
+      }
+      .pager {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--text);
+        font-size: 12px;
+      }
+      .tools button {
+        padding: 6px 13px;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .end {
+        font-size: 12px;
+        color: var(--text);
+      }
+      .about {
+        margin-top: 16px;
+        padding: 0 22px;
+      }
+      details {
+        padding: 14px 0;
+      }
+      details + details {
+        border-top: 1px solid var(--line);
+      }
+      summary {
+        font-size: 14px;
+        font-weight: 640;
+        cursor: pointer;
+      }
+      details p {
+        font-size: 13px;
+        margin-top: 9px;
+        max-width: 95ch;
+      }
+      footer {
+        padding: 17px 0 25px;
+        color: var(--text);
+        font-size: 12px;
+      }
+      footer b {
+        white-space: nowrap;
+      }
+      @media (max-width: 890px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .decision {
+          display: block;
+        }
+        .head {
+          align-items: start;
+          flex-wrap: wrap;
+        }
+        .control {
+          grid-template-columns: 1fr 1fr;
+          gap: 14px;
+        }
+        .decision .huge {
+          font-size: 40px;
+        }
+        .scenario {
+          align-items: start;
+        }
+        #download {
+          padding: 9px 13px;
+        }
+        .comparison,
+        .decision {
+          padding: 19px;
+        }
+      }
+      @media (max-width: 640px) {
+        .nav {
+          flex-wrap: wrap;
+          gap: 6px;
+          padding: 14px 0;
+        }
+        .brand {
+          font-size: 17px;
+          gap: 9px;
+        }
+        .brand span {
+          font-size: 14px;
+          padding-left: 9px;
+        }
+        .brand svg {
+          width: 27px;
+        }
+        .head {
+          margin: 19px 0;
+        }
+        .control {
+          grid-template-columns: 1fr;
+          padding: 15px;
+        }
+        .control > div {
+          min-width: 0;
+        }
+        .key {
+          gap: 9px;
+          font-size: 11px;
+        }
+        .numbers {
+          font-size: 12px;
+        }
+        .scenario {
+          display: block;
+        }
+        .scenario b {
+          display: block;
+          margin-bottom: 5px;
+        }
+        .titleline {
+          padding: 13px;
+        }
+        .filters {
+          width: 100%;
+          justify-content: space-between;
+        }
+        .pager {
+          padding: 12px;
+          gap: 5px;
+        }
+        .tools {
+          gap: 4px;
+        }
+        .tools button {
+          padding: 7px 9px;
+        }
+        .about {
+          padding: 0 14px;
+        }
+        .table {
+          max-height: 490px;
+        }
+        footer {
+          flex-wrap: wrap;
+        }
+        th,
+        td {
+          padding: 10px 13px;
+        }
+        .labels {
+          flex-wrap: wrap;
+          gap: 3px;
+        }
+        h2 {
+          font-size: 17px;
+        }
+        .decision .huge {
+          font-size: 36px;
+        }
+        .flag {
+          font-size: 10px;
+        }
+        .comparison,
+        .decision {
+          padding: 16px;
+        }
+        .end {
+          padding: 12px;
+        }
+      }
+      @media print {
+        body {
+          background: white;
+          print-color-adjust: exact;
+          -webkit-print-color-adjust: exact;
+        }
+        .control,
+        #download,
+        .filters,
+        .tools {
+          display: none;
+        }
+        .card {
+          break-inside: avoid;
+        }
+        .table {
+          overflow: visible;
+        }
+        td,
+        th {
+          font-size: 10px;
+          padding: 4px;
+        }
+        .res {
+          font-size: 10px;
+        }
+        .detail {
+          break-before: page;
+        }
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+      .tabbar {
+        display: flex;
+        gap: 14px;
+        border-bottom: 1px solid #d5deeb;
+        align-items: stretch;
+      }
+      .tabbar button {
+        padding: 16px 3px 13px;
+        border: none;
+        border-bottom: 3px solid transparent;
+        border-radius: 0;
+        color: #52697f;
+        background: transparent;
+        font-size: 14px;
+      }
+      .tabbar button[aria-pressed="true"] {
+        border-bottom-color: var(--blue);
+        color: var(--blue);
+      }
+      .tabbar button:hover {
+        background: #e8effb;
+      }
+      .head p {
+        max-width: 760px;
+      }
+      .occControl {
+        grid-template-columns: 1.55fr 1fr;
+      }
+
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 13px;
+      }
+      .measure {
+        background: #f5f8fc;
+        padding: 13px 15px;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .measure b {
+        display: block;
+        font-size: 34px;
+        font-weight: 700;
+        letter-spacing: -1.6px;
+        line-height: 1.4;
+        margin: 2px 0;
+      }
+      .measure h3 {
+        line-height: 1.35;
+      }
+      .measure .small {
+        white-space: pre-line;
+      }
+      #shelter .key {
+        margin: 0 0 15px;
+      }
+      #shelter .decision h2 {
+        margin-bottom: 8px;
+      }
+      #shelter .huge {
+        font-size: 40px;
+        margin-top: 8px;
+      }
+      #shelter .note {
+        font-size: 13px;
+      }
+      #resultText {
+        margin-bottom: 12px;
+      }
+      #shelter .dataset {
+        margin-top: 16px;
+        font-size: 13px;
+      }
+      #shelter th,
+      #shelter td {
+        padding-top: 11px;
+        padding-bottom: 11px;
+      }
+      #shelter td:first-child {
+        font-family: inherit;
+      }
+      #shelter .comparison,
+      .decision {
+        min-width: 0;
+      }
+      #shelter .comparison h2 {
+        margin-bottom: 15px;
+      }
+      #shelter .titleline p {
+        font-size: 12px;
+      }
+      #shelter .end {
+        color: #334e69;
+        font-size: 13px;
+        background: #fbfcff;
+        border-radius: 0 0 14px 14px;
+      }
+      #downloadPlaces {
+        background: var(--blue);
+        color: white;
+        border-color: var(--blue);
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      #downloadPlaces:hover {
+        background: #173985;
+      }
+      #shelter .decision.failed {
+        background: #642d37;
+      }
+      #shelter .failed .mini,
+      #shelter .failed .note {
+        color: #ffe8dc;
+        border-color: #94535a;
+      }
+      #shelter .failed p {
+        color: #ffebed;
+      }
+      #shelter .decision.pending .mini {
+        color: #ffda8b;
+      }
+      #shelter .decision .state {
+        display: inline-block;
+        margin-bottom: 1px;
+      }
+      #shelter .measure .small {
+        min-height: 36px;
+      }
+      @media (max-width: 640px) {
+        .occControl {
+          grid-template-columns: 1fr;
+        }
+        .tabbar button {
+          font-size: 13px;
+        }
+        .measure {
+          padding: 12px;
+        }
+        .measure b {
+          font-size: clamp(20px, 6.2vw, 28px);
+        }
+        .measure h3 {
+          font-size: 13px;
+        }
+        .pair {
+          gap: 7px;
+        }
+        .measure .small {
+          font-size: 11px;
+        }
+        #shelter .huge {
+          font-size: 33px;
+        }
+        .head p {
+          font-size: 13px;
+        }
+      }
+      @media print {
+        .tabbar,
+        #downloadPlaces {
+          display: none;
+        }
+        #shelter .detail {
+          break-before: auto;
+        }
+        .grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        #shelter .measure {
+          padding: 8px;
+        }
+        .pair {
+          gap: 5px;
+        }
+      }
+
+      #worksheet {
+        display: none;
+      }
+      #printPlace {
+        font-size: 12px;
+        padding: 7px 10px;
+      }
+      @media print {
+        @page {
+          size: A4 portrait;
+          margin: 17mm;
+        }
+        body.worksheet header,
+        body.worksheet main {
+          display: none !important;
+        }
+        body.worksheet #worksheet {
+          display: block;
+          color: #102842;
+          background: white;
+        }
+        #worksheet .tag {
+          font-size: 11px;
+          letter-spacing: 1px;
+          color: #254aae;
+          padding-bottom: 14px;
+          border-bottom: 1px solid #d6e0ea;
+        }
+        #worksheet h1 {
+          font-size: 30px;
+          margin: 20px 0 11px;
+          letter-spacing: -0.7px;
+        }
+        #worksheet h2 {
+          font-size: 17px;
+          margin: 24px 0 6px;
+        }
+        #worksheet p {
+          font-size: 14px;
+          line-height: 1.55;
+        }
+        #worksheet table {
+          margin-top: 22px;
+          border-bottom: 1px solid #d6e0ea;
+        }
+        #worksheet th,
+        #worksheet td {
+          font:
+            14px/1.5 Arial,
+            sans-serif;
+          padding: 10px 12px;
+        }
+        #worksheet th {
+          color: white;
+          background: #102842;
+        }
+        #worksheet .answer {
+          border-bottom: 1px solid #ccd7e4;
+          height: 34px;
+        }
+        #worksheet .bottom {
+          margin-top: 23px;
+          color: #52697f;
+          font-size: 12px;
+        }
+        #printPlace {
+          display: none;
+        }
+      }
+      #scenarioLink {
+        color: var(--blue);
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        padding: 8px 0;
+      }
+      #scenarioLink:focus-visible {
+        outline: 3px solid #3764d5;
+        outline-offset: 3px;
+      }
+      @media (max-width: 440px) {
+        .brand span {
+          display: none;
+        }
+        .nav {
+          justify-content: flex-start;
+        }
+      }
+      @media print {
+        #scenarioLink {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap nav">
+        <div class="brand">
+          <svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true">
+            <circle
+              cx="18"
+              cy="18"
+              r="15"
+              stroke="#77ddc8"
+              stroke-width="2.8"
+              fill="none"
+              stroke-dasharray="71 7 11 5"
+            />
+            <path
+              d="M18 8v10l7 4"
+              stroke="white"
+              stroke-width="2.8"
+              stroke-linecap="round"
+              fill="none"
+            /></svg
+          >GNSS Sentinel Lab <span>Continuité horaire</span>
+        </div>
+        <div class="flag">Exercice civil · Données fictives</div>
+      </div>
+    </header>
+    <main class="wrap">
+      <noscript>Activez JavaScript pour exécuter cet exercice local.</noscript>
+
+      <nav class="tabbar" aria-label="Choisir un exercice">
+        <button id="housingTab" aria-pressed="true" aria-controls="shelter">01 · Places d’hébergement</button>
+        <button id="caseTab" aria-pressed="false" aria-controls="cases">02 · Demandes d’aide</button>
+      </nav>
+      <div id="shelter">
+        <section class="head">
+          <div>
+            <div class="tag">Exercice communal · Deux centres fictifs</div>
+            <h1>Combien de places peut-on annoncer ?</h1>
+            <p>
+              La mairie demande un nouveau bilan aux centres A et B. Elle attend une réponse de chacun pour le
+              tour 18. Le responsable de l’exercice a déclaré l’heure incertaine.
+            </p>
+          </div>
+          <button id="downloadPlaces">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 18 18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path d="M9 1v10m-4-4 4 4 4-4M2 12v4h14v-4" /></svg
+            >Exporter le bilan
+          </button>
+        </section>
+        <section class="control occControl">
+          <div>
+            <label for="crisis">Situation à rejouer</label>
+            <select id="crisis">
+              <option value="jump">Retour à l’heure exacte</option>
+              <option value="absent">Un centre ne répond pas</option>
+              <option value="conflict">Deux réponses contradictoires</option>
+              <option value="lie">Déclaration du centre erronée</option>
+              <option value="shift">Décalage constant</option>
+              <option value="stable">Témoin avec heures exactes</option>
+            </select>
+          </div>
+          <div>
+            <div class="legend" id="variantLabel">Réception des bulletins</div>
+            <div class="choices" id="variants" role="group" aria-labelledby="variantLabel">
+              <button data-order="plain" aria-pressed="true">Simple</button>
+              <button data-order="repeat" aria-pressed="false">Désordre et doublon</button>
+            </div>
+          </div>
+        </section>
+        <div class="scenario"><b id="issue"></b><span id="event"></span></div>
+        <section class="grid" aria-live="polite">
+          <article class="card comparison">
+            <h2>Deux règles de consolidation</h2>
+            <div class="pair">
+              <div class="measure">
+                <h3>Heure affichée la plus récente</h3>
+                <b id="displayCount"></b>
+                <div class="small" id="displayBreakdown"></div>
+              </div>
+              <div class="measure">
+                <h3>Réponses au tour demandé</h3>
+                <b id="roundCount"></b>
+                <div class="small" id="roundBreakdown"></div>
+              </div>
+            </div>
+            <div class="dataset" id="scoring"></div>
+          </article>
+          <article class="card decision" id="placeCard">
+            <div class="mini" id="cardTag"></div>
+            <div class="huge" id="impact"></div>
+            <h2 id="impactLabel"></h2>
+            <p id="resultText"></p>
+            <div class="note" id="response"></div>
+          </article>
+        </section>
+        <section class="card detail">
+          <div class="titleline">
+            <h2>Journal des bulletins reçus</h2>
+            <button id="printPlace" type="button">Imprimer sans le corrigé</button>
+          </div>
+          <div class="table" tabindex="0" role="region" aria-label="Bulletins reçus dans la simulation">
+            <table>
+              <thead>
+                <tr>
+                  <th>Réception</th>
+                  <th>Centre</th>
+                  <th>Tour</th>
+                  <th>Heure affichée</th>
+                  <th>Places libres</th>
+                  <th>Examen du tour 18</th>
+                </tr>
+              </thead>
+              <tbody id="placeRows"></tbody>
+            </table>
+          </div>
+          <div class="end" id="act"></div>
+        </section>
+        <section class="card about">
+          <details>
+            <summary>Quelle décision l’exercice met-il à l’épreuve ?</summary>
+            <p>
+              Le bilan porte sur un tour précis de consultation. Chaque centre indique un nombre de places
+              pour ce tour. Les chiffres de deux tours différents ne s’additionnent pas. Si deux documents du
+              même centre et du même tour se contredisent, la mairie demande une clarification. Une répétition
+              à l’identique compte une fois.
+            </p>
+            <p>
+              Un tour complet ne garantit ni la disponibilité future des places ni l’exactitude des
+              déclarations. Aucun chiffre n’autorise à orienter des personnes. L’exercice ne reçoit aucun
+              bulletin réel.
+            </p>
+          </details>
+          <details>
+            <summary>Comment vérifier les limites ?</summary>
+            <p>
+              Comparez le décalage constant et le retour à l’heure exacte. Un décalage identique qui persiste
+              conserve l’ordre dans cet exemple. Une correction entre les deux bilans peut l’inverser. Essayez
+              ensuite une déclaration erronée. Les deux règles peuvent alors se tromper, même si les horaires
+              sont exacts.
+            </p>
+            <p>
+              L’exercice suppose que l’origine des bulletins et le tour demandé ont été établis en dehors du
+              logiciel. Le corrigé est réservé à la notation. Les résultats décrivent seulement ces données
+              fictives. Ils ne permettent d’identifier ni une cause, ni un auteur, ni la fiabilité d’un
+              service réel.
+            </p>
+          </details>
+        </section>
+      </div>
+      <div id="cases" hidden>
+        <section class="head">
+          <div>
+            <div class="tag">Deux guichets d’aide aux sinistrés</div>
+            <h1>Peut-on se fier à l’heure du dépôt ?</h1>
+            <p>
+              Les dossiers reçus avant midi vont dans le premier lot. Les autres vont dans le suivant. L’heure
+              est déjà déclarée incertaine pour le second tri.
+            </p>
+          </div>
+          <button id="download">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 18 18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path d="M9 1v10m-4-4 4 4 4-4M2 12v4h14v-4" /></svg
+            >Exporter le bilan
+          </button>
+        </section>
+        <section class="control">
+          <div>
+            <label for="scenario">Situation à rejouer</label>
+            <select id="scenario">
+              <option value="shared">Deux horloges en avance de 2 min</option>
+              <option value="missing">Aucune heure disponible au dépôt</option>
+              <option value="faulty">Justificatif horaire lui-même erroné</option>
+              <option value="normal">Situation témoin, heures exactes</option>
+            </select>
+          </div>
+          <div>
+            <div class="legend" id="proof-label">Dossiers avec justificatif après réexamen</div>
+            <div id="levels" class="choices" role="group" aria-labelledby="proof-label">
+              <button data-p="0">0 %</button><button data-p="80">80 %</button
+              ><button data-p="100">100 %</button>
+            </div>
+          </div>
+        </section>
+        <div class="scenario"><b id="heading"></b><span id="summary"></span></div>
+        <section class="grid" aria-live="polite">
+          <article class="card comparison">
+            <h2>Comparaison des classements</h2>
+            <div class="key">
+              <span>Lot correct</span><span class="bad">Mauvais lot</span><span class="hold">À examiner</span>
+            </div>
+            <div id="bars"></div>
+            <div class="dataset" id="dataset"></div>
+          </article>
+          <article class="card decision">
+            <div class="mini" id="focus"></div>
+            <div id="kpi" class="huge"></div>
+            <h2 id="caption"></h2>
+            <p id="explain"></p>
+            <div class="note" id="split"></div>
+          </article>
+        </section>
+        <section class="card detail">
+          <div class="titleline">
+            <h2>Vérifier dossier par dossier</h2>
+            <div class="filters">
+              <label for="filter" class="small">Afficher</label>
+              <select id="filter">
+                <option value="near">Autour de midi</option>
+                <option value="wrongA">Erreurs initiales</option>
+                <option value="wrongB">Erreurs après examen</option>
+                <option value="pending">En attente</option>
+                <option value="all">Tous les dossiers</option>
+              </select>
+            </div>
+          </div>
+          <div class="table" tabindex="0" role="region" aria-label="Résultats détaillés par dossier">
+            <table>
+              <thead>
+                <tr>
+                  <th>Dossier</th>
+                  <th>Heure témoin</th>
+                  <th>Heure affichée</th>
+                  <th>Tri initial</th>
+                  <th>Intervalle justifié</th>
+                  <th>Après examen</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <span id="counter"></span>
+            <div class="tools">
+              <button id="prev" aria-label="Page précédente">←</button
+              ><button id="next" aria-label="Page suivante">→</button>
+            </div>
+          </div>
+          <div class="end">
+            L’heure témoin sert uniquement à noter les résultats. Le tri n’y a jamais accès. Aucun dossier
+            n’est refusé.
+          </div>
+        </section>
+        <section class="card about">
+          <details>
+            <summary>Pourquoi deux horloges peuvent-elles se tromper ensemble ?</summary>
+            <p>
+              Dans le scénario de l’erreur commune, les deux guichets partagent une même référence fictive.
+              Ils affichent donc la même erreur. Cette hypothèse ne permet pas de déduire la cause d’une
+              anomalie, ni de savoir si un incident est intentionnel.
+            </p>
+            <p>
+              Le responsable de l’exercice a déjà déclaré l’heure incertaine. Le logiciel n’interroge ni
+              capteur ni horloge. Il compare deux règles appliquées à un jeu de données fermé.
+            </p>
+          </details>
+          <details>
+            <summary>Règle de décision et hypothèses de l’exercice</summary>
+            <p>
+              On rejoue un dépôt par seconde, de 11 h 51 min 40 s à 12 h 08 min 19 s. Les guichets A et B
+              alternent. Chaque dossier porte un identifiant. Une nouvelle présentation du même identifiant
+              dans ce jeu ne crée pas de deuxième dossier.
+            </p>
+            <p>
+              Le tri initial se fonde sur l’heure affichée, si elle existe. Lors du réexamen, seule une pièce
+              indépendante peut justifier un intervalle. Si son extrémité haute est strictement antérieure à
+              midi, le dossier entre dans le premier lot. Si son extrémité basse est à midi ou après, il entre
+              dans le suivant. Dans tous les autres cas, le dossier attend une revue humaine.
+            </p>
+            <p>
+              La marge de cinq secondes est choisie pour la démonstration. Avec 80 % de pièces, un dossier sur
+              cinq en est privé. Le scénario du justificatif erroné décale les pièces de 60 secondes pour
+              vérifier les limites du raisonnement. La confiance dans ces pièces reste une hypothèse externe.
+            </p>
+          </details>
+          <details>
+            <summary>Ce que le résultat ne permet pas d’affirmer</summary>
+            <p>
+              L’exercice ne valide aucune infrastructure, ne détecte aucune perturbation et ne certifie aucun
+              horodatage. Il n’utilise ni position, ni fréquence radio, ni données réelles. Un résultat sans
+              erreur n’a de sens qu’avec le nombre de dossiers effectivement classés.
+            </p>
+          </details>
+        </section>
+      </div>
+      <footer>
+        <span>Simulation locale sur données fictives. Aucun service réel n’est connecté.</span>
+        <a hidden id="scenarioLink" title="Copiez l’adresse du lien pour partager cette variante"
+          >Lien vers cette variante</a
+        >
+        <b>v1.0.0</b>
+      </footer>
+    </main>
+    <article id="worksheet">
+      <div class="tag">GNSS Sentinel Lab · Fiche des participants · Données fictives</div>
+      <h1>Bilan communal des places disponibles</h1>
+      <p>
+        La mairie a demandé aux centres A et B de lui indiquer le nombre de places d’hébergement libres pour
+        le tour 18. Le responsable de l’exercice a déclaré l’heure incertaine. Vous recevez les bulletins
+        suivants, présentés dans leur ordre d’arrivée.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Réception</th>
+            <th>Centre</th>
+            <th>Tour</th>
+            <th>Heure affichée</th>
+            <th>Places libres</th>
+          </tr>
+        </thead>
+        <tbody id="paperRows"></tbody>
+      </table>
+      <h2>Quel bilan pouvez-vous établir pour le tour 18 ?</h2>
+      <p>Précisez le résultat que vous communiqueriez et ce qui reste à confirmer.</p>
+      <div class="answer"></div>
+      <div class="answer"></div>
+      <h2>Comment avez-vous établi ce bilan ?</h2>
+      <p>Indiquez les éléments retenus et les vérifications que vous demandez.</p>
+      <div class="answer"></div>
+      <div class="answer"></div>
+      <div class="answer"></div>
+      <p class="bottom">Équipe ________________________ Durée de traitement ________________________</p>
+      <p class="bottom">Exercice de sécurité civile. Ces chiffres ne décrivent aucun centre réel.</p>
+    </article>
+    <script>
+      "use strict";
+      (() => {
+        const $ = (id) => document.getElementById(id);
+        const fmt = (x) => x.toLocaleString("fr-FR");
+        const make = (tag, text, cls) => {
+          const a = document.createElement(tag);
+          if (text !== undefined) a.textContent = text;
+          if (cls) a.className = cls;
+          return a;
+        };
+        const clock = (x) =>
+          x === null ? "Absente" : new Date((43200 + x) * 1000).toISOString().slice(11, 19);
+        const descriptions = {
+          shared: [
+            "Cause commune",
+            "Deux guichets utilisent une même référence fictive. Les heures affichées concordent et avancent de deux minutes.",
+          ],
+          missing: [
+            "Heure absente",
+            "Les demandes sont enregistrées par identifiant. Le tri initial attend de disposer d’une heure.",
+          ],
+          faulty: [
+            "Contre-épreuve",
+            "Les pièces censées lever le doute avancent elles aussi, ici d’une minute. L’intervalle déclaré est faux.",
+          ],
+          normal: [
+            "Témoin",
+            "L’affichage est exact. Relevez le coût du réexamen si le doute est déclenché à tort.",
+          ],
+        };
+        let level = 80,
+          page = 0,
+          trial = null;
+        const pageSize = 10;
+        // Construct a closed civil exercise. Scoring uses a separate answer key.
+        function fixture(mode, p) {
+          const records = [],
+            answers = new Map();
+          for (let i = 0; i < 1000; i++) {
+            const ref = (i % 2 === 0 ? "A" : "B") + "-" + String(Math.floor(i / 2) + 1).padStart(3, "0");
+            const time = i - 500;
+            answers.set(ref, time);
+            const reading = mode === "missing" ? null : time + (mode === "normal" ? 0 : 120);
+            const supplied = p === 100 || (p === 80 && i % 5 !== 4);
+            const center = time + (mode === "faulty" ? 60 : 0);
+            const record = { ref, reading, interval: supplied ? [center - 5, center + 5] : null };
+            records.push(record);
+            if (i % 20 === 0) records.push({ ...record });
+          }
+          return { records, answers };
+        }
+        function classify({ reading, interval }) {
+          const initial = reading === null ? null : reading < 0 ? 1 : 2;
+          const reviewed = interval === null ? null : interval[1] < 0 ? 1 : interval[0] >= 0 ? 2 : null;
+          return { initial, reviewed };
+        }
+        function run(mode, p) {
+          const { records, answers } = fixture(mode, p),
+            unique = new Map();
+          for (const r of records) if (!unique.has(r.ref)) unique.set(r.ref, r);
+          const decisions = Array.from(unique.values(), (r) => ({ ...r, ...classify(r) }));
+          const counts = () => ({ correct: 0, wrong: 0, unknown: 0 });
+          const first = counts(),
+            second = counts();
+          let absent = 0,
+            crossing = 0;
+          const rows = decisions.map((r) => {
+            const truth = answers.get(r.ref),
+              target = truth < 0 ? 1 : 2;
+            const grade = (x) => (x === null ? "unknown" : x === target ? "correct" : "wrong");
+            const a = grade(r.initial),
+              b = grade(r.reviewed);
+            first[a]++;
+            second[b]++;
+            if (!r.interval) absent++;
+            else if (r.reviewed === null) crossing++;
+            return { ...r, truth, a, b };
+          });
+          return {
+            rows,
+            report: {
+              schema: "exercice-civil.v1",
+              donnees_fictives: true,
+              scenario: mode,
+              pourcentage_pieces: p,
+              presentations: records.length,
+              dossiers: rows.length,
+              repetitions: records.length - rows.length,
+              tri_initial: first,
+              apres_examen: second,
+              sans_piece: absent,
+              intervalle_ambigu: crossing,
+            },
+          };
+        }
+        function bar(title, c) {
+          const main = make("div", undefined, "row");
+          main.append(make("h3", title));
+          const track = make("div", undefined, "track");
+          const totals = make("div", undefined, "labels numbers");
+          for (const [key, cls, tag, label] of [
+            ["correct", "ok", "numGood", "corrects"],
+            ["wrong", "badBar", "numBad", "erreurs"],
+            ["unknown", "holdBar", "numHold", "en attente"],
+          ]) {
+            const piece = make("span", undefined, cls);
+            piece.style.width = (100 * c[key]) / trial.report.dossiers + "%";
+            track.append(piece);
+            totals.append(make("span", fmt(c[key]) + " " + label, tag));
+          }
+          main.append(track, totals);
+          return main;
+        }
+        function table() {
+          const filter = $("filter").value;
+          const matches = trial.rows.filter(
+            (row) =>
+              ({
+                near: row.truth >= -5 && row.truth < 5,
+                wrongA: row.a === "wrong",
+                wrongB: row.b === "wrong",
+                pending: row.b === "unknown",
+                all: true,
+              })[filter],
+          );
+          const start = page * pageSize;
+          $("rows").replaceChildren();
+          const gradeCell = (value, score) => {
+            const cell = make("td");
+            cell.append(
+              make("span", value === null ? "À examiner" : value === 1 ? "Lot 1" : "Lot 2", "res " + score),
+            );
+            return cell;
+          };
+          for (const row of matches.slice(start, start + pageSize)) {
+            const tr = make("tr");
+            tr.append(
+              make("td", row.ref),
+              make("td", clock(row.truth)),
+              make("td", clock(row.reading)),
+              gradeCell(row.initial, row.a),
+              make("td", row.interval ? row.interval.map(clock).join(" à ") : "Pièce absente"),
+              gradeCell(row.reviewed, row.b),
+            );
+            $("rows").append(tr);
+          }
+          if (!matches.length) {
+            const tr = make("tr"),
+              td = make("td", "Aucun dossier dans cette sélection.");
+            td.colSpan = 6;
+            tr.append(td);
+            $("rows").append(tr);
+          }
+          $("counter").textContent = matches.length
+            ? start + 1 + " à " + Math.min(start + pageSize, matches.length) + " sur " + fmt(matches.length)
+            : "0 dossier";
+          $("prev").disabled = page === 0;
+          $("next").disabled = start + pageSize >= matches.length;
+        }
+        function render() {
+          page = 0;
+          const mode = $("scenario").value;
+          trial = run(mode, level);
+          const r = trial.report,
+            a = r.tri_initial,
+            b = r.apres_examen;
+          for (const button of $("levels").children)
+            button.setAttribute("aria-pressed", Number(button.dataset.p) === level);
+          $("heading").textContent = descriptions[mode][0];
+          $("summary").textContent = descriptions[mode][1];
+          $("bars").replaceChildren(
+            bar("1  ·  Tri selon l’heure affichée", a),
+            bar("2  ·  Tri sur justificatifs", b),
+          );
+          $("dataset").textContent =
+            fmt(r.presentations) +
+            " présentations, " +
+            r.repetitions +
+            " répétitions et " +
+            fmt(r.dossiers) +
+            " dossiers distincts conservés.";
+          $("focus").textContent = b.wrong
+            ? "Limite mise en évidence"
+            : level === 0
+              ? "Aucune décision temporelle"
+              : "Dossiers classés sur pièces";
+          $("kpi").textContent = b.wrong ? fmt(b.wrong) : fmt(b.correct) + " / " + fmt(r.dossiers);
+          $("caption").textContent = b.wrong
+            ? "dossiers mal classés après examen"
+            : level === 0
+              ? "sans pièce, tous les dossiers attendent"
+              : "avec une affectation correcte dans l’exercice";
+          $("explain").textContent = b.wrong
+            ? "Le justificatif est erroné. Une procédure prudente ne compense pas une preuve fausse. Ce test doit bloquer toute conclusion de fiabilité."
+            : level === 0
+              ? "Les demandes restent enregistrées. Zéro erreur de tri ne signifie rien ici puisque le second tri n’a attribué aucun lot."
+              : mode === "normal"
+                ? "Le tri initial est exact. Le réexamen immobilise inutilement des dossiers dans ce cas témoin. Il faut mesurer ce coût."
+                : mode === "missing"
+                  ? "Le registre préserve les dépôts. Un justificatif permet ensuite de traiter une partie des dossiers sans deviner une heure manquante."
+                  : "Les deux horloges se trompent ensemble. Le réexamen isole les dossiers qui exigent un contrôle humain.";
+          $("split").textContent =
+            fmt(b.unknown) +
+            " en attente. Dossiers sans pièce · " +
+            fmt(r.sans_piece) +
+            ". Intervalles couvrant les deux lots · " +
+            fmt(r.intervalle_ambigu) +
+            ".";
+          table();
+        }
+        $("scenario").onchange = () => {
+          render();
+          syncLink();
+        };
+        for (const button of $("levels").children)
+          button.onclick = () => {
+            level = Number(button.dataset.p);
+            render();
+            syncLink();
+          };
+        $("filter").onchange = () => {
+          page = 0;
+          table();
+        };
+        $("prev").onclick = () => {
+          if (page > 0) page--;
+          table();
+        };
+        $("next").onclick = () => {
+          page++;
+          table();
+        };
+        $("download").onclick = () =>
+          saveReport(trial.report, "exercice-" + trial.report.scenario + "-" + level);
+        function saveReport(report, name) {
+          const link = make("a");
+          link.download = name + ".json";
+          link.href = URL.createObjectURL(
+            new Blob([JSON.stringify(report, null, 2) + "\n"], { type: "application/json" }),
+          );
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        }
+        // A second, separate exercise. All inputs are synthetic and fixed.
+        const placeDescriptions = {
+          jump: [
+            "Horloge corrigée",
+            "Au tour 17, l’affichage du centre A avançait de deux minutes. Au tour 18, il est à l’heure. L’ancien bilan paraît plus récent.",
+          ],
+          absent: [
+            "Réponse manquante",
+            "Le centre A n’a fourni aucun chiffre pour le tour 18. Sa capacité actuelle est inconnue de la mairie.",
+          ],
+          conflict: [
+            "Désaccord",
+            "Le centre A a fourni deux chiffres différents pour le tour 18. Les deux bulletins doivent être revus.",
+          ],
+          lie: [
+            "Contre-épreuve",
+            "Le centre A a confirmé à tort 40 places au tour 18. Le corrigé de l’exercice en indique zéro. Les heures sont exactes.",
+          ],
+          shift: [
+            "Décalage constant",
+            "Les deux horloges avancent de deux minutes durant les deux tours. Les heures sont inexactes, l’ordre est conservé.",
+          ],
+          stable: [
+            "Témoin",
+            "Les deux horloges sont exactes. Les chiffres sont cohérents. Les deux règles devraient produire le même bilan.",
+          ],
+        };
+        let order = "plain",
+          placeReport;
+        const centers = ["A", "B"];
+        function bulletins(mode, variant) {
+          const add = (centre, tour, offset, places) => ({
+            centre,
+            tour,
+            heure_affichee: clock(offset),
+            places,
+          });
+          const shift = mode === "shift" ? 120 : 0;
+          const docs = [add("A", 17, mode === "jump" ? 120 : shift, 40), add("B", 17, shift + 10, 16)];
+          if (mode !== "absent") docs.push(add("A", 18, 60 + shift, mode === "lie" ? 40 : 0));
+          docs.push(add("B", 18, 70 + shift, 12));
+          if (mode === "conflict") docs.push(add("A", 18, 75, 40));
+          if (variant === "repeat")
+            return [...docs.slice().reverse(), { ...docs.find((x) => x.centre === "B" && x.tour === 18) }];
+          return docs;
+        }
+        function consolidate(docs, rule, round) {
+          const items = centers.map((c) => {
+            const lines = docs.filter((d) => d.centre === c);
+            const max = lines.reduce((t, d) => (d.heure_affichee > t ? d.heure_affichee : t), "");
+            const eligible = lines.filter((d) =>
+              rule === "tour" ? d.tour === round : d.heure_affichee === max,
+            );
+            const n = new Set(eligible.map((d) => d.places));
+            return {
+              centre: c,
+              places: n.size === 1 ? [...n][0] : null,
+              etat: n.size === 1 ? "renseigné" : n.size === 0 ? "absent" : "contradiction",
+            };
+          });
+          return {
+            centres: items,
+            total: items.every((d) => d.places !== null) ? items.reduce((v, d) => v + d.places, 0) : null,
+          };
+        }
+        function places() {
+          const mode = $("crisis").value,
+            docs = bulletins(mode, order);
+          const early = consolidate(docs, "heure", 18),
+            late = consolidate(docs, "tour", 18);
+          // The answer key is used only after both decisions.
+          const key = { A: 0, B: 12 },
+            expected = key.A + key.B;
+          const pending = late.total === null,
+            wrong = !pending && late.total !== expected;
+          const n = late.centres.filter((d) => d.places !== null).length;
+          placeReport = {
+            schema: "hebergement-civil.v1",
+            donnees_fictives: true,
+            scenario: mode,
+            ordre: order,
+            tour_demande: 18,
+            bulletins: docs,
+            tri_horaire: early,
+            bilan_du_tour: late,
+            corrige: key,
+            conclusion: pending ? "incomplet" : wrong ? "erreur" : "conforme_au_corrige",
+          };
+          for (const b of $("variants").children) b.setAttribute("aria-pressed", b.dataset.order === order);
+          $("issue").textContent = placeDescriptions[mode][0];
+          $("event").textContent = placeDescriptions[mode][1];
+          for (const [name, v] of [
+            ["display", early],
+            ["round", late],
+          ]) {
+            const el = $(name + "Count");
+            el.textContent = v.total === null ? "Incomplet" : v.total + " places";
+            el.className = v.total === null ? "numHold" : v.total !== expected ? "numBad" : "numGood";
+            $(name + "Breakdown").textContent = v.centres
+              .map((d) => "Centre " + d.centre + " · " + (d.places === null ? d.etat : d.places))
+              .join("\n");
+          }
+          $("scoring").textContent =
+            "Le corrigé du tour 18 indique 0 place au centre A et 12 au centre B. Seule la notation dispose de ces chiffres de référence.";
+          $("placeCard").className = "card decision" + (wrong ? " failed" : pending ? " pending" : "");
+          $("cardTag").textContent = wrong
+            ? "Limite du contrôle"
+            : pending
+              ? "Bilan partiel"
+              : early.total !== expected
+                ? "Écart entre les bilans"
+                : "Situation témoin";
+          $("impact").textContent = pending
+            ? n + " / 2"
+            : wrong
+              ? late.total - expected + " places"
+              : early.total !== expected
+                ? early.total - late.total + " places"
+                : late.total + " places";
+          $("impactLabel").textContent = pending
+            ? "centre avec une réponse exploitable"
+            : wrong
+              ? "annoncées à tort par les deux règles"
+              : early.total !== expected
+                ? "annoncées en trop par le tri horaire"
+                : "dans les deux bilans";
+          $("resultText").textContent = pending
+            ? "Le centre B déclare 12 places. La capacité du centre A reste à confirmer. Un total communal masquerait cette incertitude."
+            : wrong
+              ? "Le numéro du tour évite de mélanger les bilans. Il ne garantit pas la véracité du chiffre transmis."
+              : early.total !== expected
+                ? "Le tri par heure retient un ancien chiffre du centre A. Pour le tour demandé, ce centre a déclaré zéro place."
+                : "Les deux méthodes retrouvent le total du corrigé. Ce cas ne suffit pas à valider le fonctionnement en cas d’incident.";
+          $("response").textContent = pending
+            ? "Le total reste suspendu. Une réponse manquante ne vaut jamais zéro."
+            : wrong
+              ? "Un chiffre en désaccord avec le corrigé fait échouer l’essai."
+              : "Résultat limité au tour demandé. Il ne vaut ni réservation ni garantie de disponibilité.";
+          $("act").textContent = pending
+            ? "Décision simulée · Recontacter le centre A et conserver le bilan partiel, sans total."
+            : wrong
+              ? "Décision simulée · Revoir la validation des déclarations avant de poursuivre les essais."
+              : "Décision simulée · Consigner le bilan du tour 18. Une nouvelle consultation sera nécessaire pour connaître une situation ultérieure.";
+          $("placeRows").replaceChildren();
+          $("paperRows").replaceChildren();
+          const seen = new Set();
+          docs.forEach((d, i) => {
+            const sig = JSON.stringify(d),
+              dup = seen.has(sig);
+            seen.add(sig);
+            const conflict = late.centres.find((v) => v.centre === d.centre).etat === "contradiction";
+            const tr = make("tr"),
+              td = make("td");
+            const label = dup
+              ? "Doublon écarté"
+              : d.tour !== 18
+                ? "Tour précédent"
+                : conflict
+                  ? "À clarifier"
+                  : "Retenu";
+            const kind = dup || d.tour !== 18 ? "" : conflict ? " unknown" : " correct";
+            td.append(make("span", label, "res" + kind));
+            tr.append(
+              make("td", i + 1),
+              make("td", d.centre),
+              make("td", d.tour),
+              make("td", d.heure_affichee),
+              make("td", d.places),
+              td,
+            );
+            $("placeRows").append(tr);
+            const copy = tr.cloneNode(true);
+            copy.lastElementChild.remove();
+            $("paperRows").append(copy);
+          });
+        }
+        $("printPlace").onclick = () => {
+          document.body.classList.add("worksheet");
+          window.print();
+        };
+        window.addEventListener("afterprint", () => document.body.classList.remove("worksheet"));
+        $("crisis").onchange = () => {
+          places();
+          syncLink();
+        };
+        for (const b of $("variants").children)
+          b.onclick = () => {
+            order = b.dataset.order;
+            places();
+            syncLink();
+          };
+        $("downloadPlaces").onclick = () =>
+          saveReport(placeReport, "hebergement-" + placeReport.scenario + "-" + order);
+        function switchExercise(housing) {
+          $("shelter").hidden = !housing;
+          $("cases").hidden = housing;
+          $("housingTab").setAttribute("aria-pressed", housing);
+          $("caseTab").setAttribute("aria-pressed", !housing);
+        }
+        // Les liens publics ne contiennent que trois paramètres prédéfinis.
+        // Un fichier ouvert localement reste autonome et ne partage pas son chemin.
+        const hosted = ["http:", "https:"].includes(location.protocol);
+        function syncLink() {
+          if (!hosted) return;
+          const link = $("scenarioLink");
+          const fragment = $("shelter").hidden
+            ? "#aide/" + $("scenario").value + "/" + level
+            : "#hebergement/" + $("crisis").value + "/" + order;
+          const target = new URL(location.pathname, location.origin);
+          target.hash = fragment;
+          link.href = target.href;
+          link.hidden = false;
+          if (location.hash !== fragment) history.replaceState(null, "", fragment);
+        }
+        function loadLink() {
+          const parts = location.hash.slice(1).split("/");
+          const [exercise, mode, variation] = parts;
+          const valid = (set) => parts.length === 3 && Object.prototype.hasOwnProperty.call(set, mode);
+          if (exercise === "aide" && valid(descriptions) && ["0", "80", "100"].includes(variation)) {
+            $("scenario").value = mode;
+            level = Number(variation);
+            $("filter").value = "near";
+            render();
+            switchExercise(false);
+          } else {
+            const ok =
+              exercise === "hebergement" &&
+              valid(placeDescriptions) &&
+              ["plain", "repeat"].includes(variation);
+            $("crisis").value = ok ? mode : "jump";
+            order = ok ? variation : "plain";
+            places();
+            switchExercise(true);
+          }
+          syncLink();
+        }
+        $("housingTab").onclick = () => {
+          switchExercise(true);
+          syncLink();
+        };
+        $("caseTab").onclick = () => {
+          switchExercise(false);
+          syncLink();
+        };
+        window.addEventListener("hashchange", loadLink);
+        // Le panneau masqué garde aussi un jeu de données dès son premier affichage.
+        loadLink();
+        if ($("shelter").hidden) places();
+        else render();
+      })();
+    </script>
+  </body>
+</html>

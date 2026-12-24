@@ -1,0 +1,29 @@
+name: Scenario tests
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install -r tests/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Check offline results and printable worksheets
+        env:
+          GNSS_EXERCISE_REPORT: ${{ runner.temp }}/actual.csv
+        run: |
+          python tests/test_exercices.py
+          diff -u tests/reference.csv "$GNSS_EXERCISE_REPORT"
+      - name: Check scenario links under a project subdirectory
+        run: python tests/test_pages.py
